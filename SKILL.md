@@ -3,24 +3,29 @@ name: mcd
 description: Use for coding tasks in Muse, including implementing features, fixing bugs, refactoring, building UIs and testing changes. Map only relevant code, batch safe edits and verify real behavior before claiming success. Skip for discussion-only requests.
 ---
 
-# MCD 2.0.0
+# MCD 2.1.0
 
-Use the user's language. Work through execution and repair. Operation names describe workflows using available tools. This file adds no permissions, services or dependencies. Read this short path first. Only extract the optional Python block when it saves work.
+Work in the user's language. Use only tools and permissions actually available. Read through Confirmation first. Skip the optional runner unless useful.
 
-## Fast path
+## Shortest safe route
 
-1. Identify the smallest observable contract and an independent way to falsify it before coding. Read instructions, affected source, tests, current edits and runtime commands together. Preserve user work (checkpoint). For an empty project skip indexing and scaffolding searches. For an existing project trace the changed path and its callers only.
-2. Choose the relevant checks below. Write code, a small table of independently calculated expectations and fixtures together. Prefer a single coordinated patch. In one tool call run the focused tests and a real entry-point smoke check with separate statuses. Batch independent reads and non-conflicting checks. Serialize changes to shared files. Avoid re-reading unchanged files or rerunning identical checks on unchanged inputs. Never reuse a previous task's passing status.
-3. Before declaring success, try to break the result beyond the supplied examples. Run at least one independent boundary or input transformation per relevant risk, even if all project tests passed. Compare values, counts and side effects. Capture the first failing input, minimize it, add a regression test and repair the cause. Recheck the failure then affected callers and required project gates on the final revision. Do not weaken tests, suppress errors or hardcode fixtures. Stop only when verified or genuinely blocked.
+- Collect instructions, changed files, focused dependencies and existing test commands together. Preserve user work. For a new small utility go straight from contract to implementation. No repository-wide scan, custom framework or runner setup.
+- Define success and one counterexample per relevant risk before coding. For a small CLI use one source file and compact table-driven tests, avoiding needless wrappers or multiple near-identical tests. Prefer one implementation write and a single batch for fixtures, tests and smoke execution. Generate cases from a short table in one process. Import pure functions once for permutations. Launch real CLI processes for representative success and failure, not for every permutation. Record each exit. Use existing test tooling. Batch independent reads or isolated checks, serialize shared writes.
+- Run risk probes in the first test batch. Use concise source and logs. Reuse output from the test run for the report. Do not repeat unchanged checks or add speculative features. End once the actual contract, risk probes and applicable project checks have passed. When measuring, log start before setup, first source save, final verified behavior and any repairs separately.
 
-## Choose tests by risk
+## Break your own solution before delivery
 
-- **Text, records and files.** Start from two distinct valid records. For whitespace-tolerant formats exercise one and multiple blank lines (including three consecutive LF), whitespace-only separators, CRLF, BOM, no final newline and multiline Unicode. Verify all fields and order against the same expected data. Keep payload whitespace intact. Follow the format's actual rules where whitespace matters. Reject malformed later records without partial writes. Put sentinel bytes in existing output and verify they survive failure. Exercise a path containing spaces.
-- **Time, intervals and rendering.** Write the inclusion predicate first. Use exact integer or rational units. For half-open intervals test just before, exactly at and just after both endpoints. Include non-integral rates, a start of zero, an empty visible interval and a rollover. Check zero separately from absent or false. Do not gate visibility on elapsed time's truthiness. Compare the emitted result to an independent oracle, e.g. enumerate nearby frame times instead of repeating a rounding formula. For rendered video decode the actual file, sample adjacent frames at transitions and assert observable changes in a region or with a visual check. Check simultaneous events on the same frame and inspect readable text. A contact sheet alone misses one-frame errors.
-- **Collections, numeric and state changes.** Check empty, single, duplicate, out-of-order, zero, invalid and extreme inputs as applicable. Verify an invariant such as conservation of totals, stable ordering, idempotence or round trip. Exercise retries or cancellation for mutable workflows. Confirm rejected inputs leave prior state intact.
-- **UI and APIs.** Exercise real consumers including keyboard, narrow screens, failed requests, loading and recovery. Inspect console and network errors. For design tasks compare layout and behavior to the reference. Use local fixtures for unsafe external effects.
+Run independent probes beyond the supplied examples. Derive expectations without calling the implementation. Check the actual result, not a success message.
 
-For timing comparisons, record the start before setup, the first implementation save, test completion and any later repair separately. Report real elapsed times, scope and initial failures. Do not count checks omitted for speed as passed.
+- **Record parsers.** For forgiving formats transform the same two distinct records with repeated blank lines including three LF, spaces or tabs between records, CRLF, BOM, multiline Unicode and no last newline. Compare fields and order. Preserve payload whitespace. Follow format rules for significant spaces. Guard input against accidental overwrite. Test malformed later records with existing output containing sentinel bytes and confirm no damage.
+- **Time or video.** Test before, at and after each boundary. Distinguish zero elapsed from False or None. Use exact units. Include fractional rates, rollover and invisible intervals. For frame ranges independently enumerate sample times using the inclusion rule instead of reusing the conversion formula. For video decode the delivered file and inspect adjacent frames at each transition, text readability and simultaneous events. A contact sheet alone misses single-frame slips.
+- **State or UI.** For numeric fields validate the intended digit alphabet and handle overly long values with a clean error. Check applicable empty, duplicate, reordered and invalid inputs. Verify a useful invariant such as stable order or idempotence. Isolate external effects. For UI exercise real controls, keyboard, narrow layout and failures. Inspect console and network errors.
+
+## Repair and confirmation
+
+Capture the first failure, reduce the input, add a regression and fix the root cause. Rerun the reproducer and affected checks after edits. Change hypothesis if stuck. Never weaken tests, skip failures or hardcode answers. Review delivered files and run applicable lint, type, build, test and real entry-point checks on the final revision.
+
+Use **MCD VERIFIED** only after required checks actually passed. Give commands, counts, the extra case tried, initial failures, repairs and limits. Empty suites, skipped required tests, timeouts and missing observations cannot establish success. Continue until verified or safe useful options run out. Then report **MCD BLOCKED** with evidence, attempts and missing prerequisite. Never promise zero hidden bugs.
 
 ## Larger projects and recovery
 
@@ -28,10 +33,6 @@ For timing comparisons, record the start before setup, the first implementation 
 - code_cache, project_memory, context_compressor, api_lookup — Cache a session summary keyed by content and configuration. Invalidate affected entries on change. Check installed types or official versioned APIs before guessing.
 - code_scaffold, code_snippets, visual_to_code, smart_edit, partial_write, smart_refactor, batch_edit, auto_import — Reuse local patterns. Prefer symbol edits or unique fresh anchors. Update callers and imports in the same patch. Check for conflicts, cycles and partial application. Only roll back your own changes.
 - parallel_tasks, live_diagnostics, instant_test, diagnostics, smart_terminal, error_analyzer, auto_fix, generate_and_validate, browser_preview — Capture exits and first causal errors. Change hypothesis if failures recur. Compare with baseline, reduce the reproducer and inspect inputs or dependencies. Apply scoped fixes. Run applicable format, lint, types, tests, build and real behavior checks. Review the final diff and delivered files. Stop only your own temporary processes.
-
-## Confirmation
-
-Report **MCD VERIFIED** only after required checks pass on the delivered revision. Include observed behavior, command results, counts, the independent edge case tried, any initial failures and limitations. Timeouts, missing tools, empty suites, skipped required tests and unobserved results cannot count as passes. If no safe useful step remains, report **MCD BLOCKED** with attempts, exact blocker and missing prerequisite. Never guarantee that hidden bugs do not exist.
 
 ## Optional batch runner
 
